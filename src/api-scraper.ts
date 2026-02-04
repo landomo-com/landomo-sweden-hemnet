@@ -16,8 +16,7 @@
  * - Response caching support
  */
 
-import { BaseApiClient } from '@shared/api-client.js';
-import { ScraperLogger } from '@shared/logger.js';
+import { ScraperLogger } from './logger.js';
 import type { HemnetProperty, SearchOptions, TransactionType } from './types.js';
 
 interface HemnetApiConfig {
@@ -87,21 +86,26 @@ interface HemnetSearchParams {
 /**
  * Hemnet.se API Client
  * Handles direct API communication with Hemnet
+ * Note: This is a placeholder implementation. The actual Hemnet API requires authentication.
  */
-export class HemnetApiClient extends BaseApiClient {
+export class HemnetApiClient {
   private logger: ScraperLogger;
+  private config: HemnetApiConfig;
+  private baseUrl: string;
 
   constructor(config: HemnetApiConfig) {
-    super(
-      {
-        baseUrl: config.baseUrl || 'https://integration.hemnet.se/api/v1',
-        apiKey: config.apiKey,
-        timeout: config.timeout || 30000,
-        requestsPerSecond: config.requestsPerSecond || 2,
-      },
-      'hemnet-api',
-    );
+    this.config = config;
+    this.baseUrl = config.baseUrl || 'https://integration.hemnet.se/api/v1';
     this.logger = new ScraperLogger('hemnet-api');
+  }
+
+  async delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async get<T>(path: string, params?: Record<string, unknown>): Promise<{ data: T }> {
+    // Placeholder - implement actual HTTP GET request here
+    throw new Error('API client not fully implemented - use Playwright scraper instead');
   }
 
   /**

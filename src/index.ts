@@ -1,8 +1,8 @@
 import { HemnetScraper } from './scraper.js';
 import type { SearchOptions } from './types.js';
-import { createLogger } from '@shared/logger';
+import { createLogger } from './logger.js';
 
-const logger = createLogger('module');
+const logger = createLogger('hemnet-scraper');
 
 function parseArgs(): {
   city?: string;

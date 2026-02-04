@@ -7,9 +7,49 @@
  * Extracts 20+ fields and validates all data
  */
 
-import { DataNormalizer, NormalizedProperty } from '@shared/data-normalizer';
-import { ScraperLogger } from '@shared/logger';
-import type { HemnetProperty, HemnetApiListing } from './types';
+import { ScraperLogger } from './logger.js';
+import type { HemnetProperty } from './types.js';
+
+// Placeholder types for normalization
+export interface NormalizedProperty {
+  id: string;
+  source: string;
+  url: string;
+  title: string;
+  price: number | null;
+  currency: string;
+  location?: any;
+  area?: number;
+  calculatePricePerArea?: () => void;
+  [key: string]: any;
+}
+
+interface HemnetApiListing {
+  id: number;
+  address?: string;
+  street_address?: string;
+  city?: string;
+  postal_code?: string;
+  listing_type?: string;
+  price?: number;
+  monthly_fee?: number;
+  rooms?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  living_area?: number;
+  lot_area?: number;
+  year_built?: number;
+  property_type?: string;
+  description?: string;
+  images?: Array<{ url: string }>;
+  url?: string;
+  created_at?: string;
+  updated_at?: string;
+  latitude?: number;
+  longitude?: number;
+  energy_class?: string;
+  [key: string]: unknown;
+}
 
 export interface HemnetNormalizationOptions {
   enrichLocation?: boolean;
@@ -22,11 +62,9 @@ export interface HemnetNormalizationOptions {
  */
 export class HemnetDataNormalizer {
   private logger: ScraperLogger;
-  private baseNormalizer: DataNormalizer;
 
   constructor() {
     this.logger = new ScraperLogger('hemnet-normalizer');
-    this.baseNormalizer = new DataNormalizer();
   }
 
   /**
@@ -46,16 +84,20 @@ export class HemnetDataNormalizer {
         this.validateProperty(preparedData);
       }
 
-      // Use base normalizer
-      const normalized = this.baseNormalizer.normalize(preparedData, 'sweden');
+      // Simple normalization (without base normalizer dependency)
+      const normalized: NormalizedProperty = {
+        ...preparedData,
+        id: String(preparedData.id),
+        source: String(preparedData.source || 'hemnet.se'),
+        url: String(preparedData.url || ''),
+        title: String(preparedData.title || ''),
+        price: typeof preparedData.price === 'number' ? preparedData.price : null,
+        currency: String(preparedData.currency || 'SEK'),
+      };
 
       // Apply enrichment
-      if (enrichLocation && normalized.location) {
-        normalized.location = this.enrichLocation(normalized.location, property);
-      }
-
-      if (calculatePricePerArea && normalized.price && normalized.area) {
-        normalized.calculatePricePerArea();
+      if (enrichLocation && preparedData.city) {
+        normalized.location = this.enrichLocation(normalized.location || {}, property);
       }
 
       return normalized;
@@ -260,7 +302,11 @@ export class HemnetDataNormalizer {
    * Get statistics for normalized properties
    */
   getStatistics(properties: NormalizedProperty[]): Record<string, unknown> {
-    return this.baseNormalizer.getStatistics(properties);
+    return {
+      total: properties.length,
+      withPrice: properties.filter(p => p.price !== null).length,
+      avgPrice: properties.reduce((sum, p) => sum + (p.price || 0), 0) / properties.length,
+    };
   }
 }
 

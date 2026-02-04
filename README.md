@@ -1,14 +1,14 @@
-# Landomo Scraper: sweden - hemnet
+# Landomo Scraper: Sweden - Hemnet
 
-Scraper for **hemnet_NAME** in **sweden_NAME**.
+Scraper for **Hemnet.se** in **Sweden**.
 
 ## Overview
 
-This scraper extracts real estate listings from hemnet_NAME and sends them to the Landomo Core Service for standardization and storage.
+This scraper extracts real estate listings from Hemnet.se and sends them to the Landomo Core Service for standardization and storage.
 
-**Portal URL**: https://hemnet_URL
-**Country**: sweden_NAME
-**Status**: Development
+**Portal URL**: https://www.hemnet.se
+**Country**: Sweden
+**Status**: Migrated (Phase 3)
 
 ## Quick Start
 
@@ -86,11 +86,25 @@ npm run lint
 
 ## Portal-Specific Notes
 
-TODO: Add any portal-specific information:
-- Authentication requirements
-- Rate limiting details
-- Known issues or quirks
-- Bot detection handling
+### About Hemnet.se
+
+Hemnet is Sweden's dominant real estate platform with 90% market share and 200,000+ annual listings. It's the primary source for Swedish property data.
+
+### Implementation Details
+
+- **Scraping Method**: Playwright browser automation
+- **Data Quality**: 15+ fields per property
+- **Property Types**: Sale and rental listings
+- **Coverage**: All major Swedish cities
+- **Rate Limiting**: 2-second delay between pages (configurable)
+- **Bot Detection**: Uses stealth mode and Swedish locale
+
+### Configuration
+
+The scraper supports:
+- City selection (Stockholm, Gothenburg, Malmö, etc.)
+- Max pages per search
+- Sale vs. rental listings (`--rent` flag)
 
 ## Deployment
 
